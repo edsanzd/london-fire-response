@@ -46,9 +46,13 @@ Este proyecto es independiente y no tiene relación oficial con LFB.
 ## 5. Cómo reproducirlo
 [Se completa al tener el flujo: entorno, descarga de datos, orden de ejecución.]
 
-## 6. Decisiones y cambios respecto a la versión anterior
-La primera versión del proyecto es de 2024 (curso). Esta versión corrige:
-- [Se irá llenando con cada decisión justificada.]
+## 6. Decisiones de método
+- Los incidentes sin tiempo de llegada se excluyen del modelo, sin rellenarlos, y se informa cuántos son.
+- Las coordenadas no se rellenan: se usan las redondeadas a 50 m, que siempre están presentes. Las exactas están ocultas en viviendas por privacidad.
+- El texto "NULL" de los archivos se convierte en valor vacío.
+- Solo se usan variables conocidas en el momento del aviso.
+- Las columnas con muchos vacíos se evalúan una a una antes de descartarlas.
+- Incidentes y movilizaciones se unen por número de incidente y año.
 
 ## 7. Diario de avance
 - [x] 2026-12-10: repositorio y estructura de carpetas creados
