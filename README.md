@@ -55,7 +55,8 @@ La primera versión del proyecto es de 2024 (curso). Esta versión corrige:
 - [x] 2026-12-10: seis archivos oficiales descargados y revisados (columnas y metadata)
 - [x] 2026-12-11: entorno de Python y VS Code conectados a Ubuntu
 - [x] 2026-12-11: README base creado
-- [x] 2026-12-11: preguntas y periodo definidos
+- [x] 2026-12-11: preguntas y periodo (2015–2025) definidos
+- [x] 2026-12-11: primer commit y requirements.txt
 - [ ] Limpieza de datos
 - [ ] Análisis exploratorio
 - [ ] Modelo base
