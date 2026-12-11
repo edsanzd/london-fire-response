@@ -1,0 +1,12 @@
+_referencia/
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+*.pem
+*.pkl
+.venv/
+env/
+__pycache__/
+.ipynb_checkpoints/
+.env
