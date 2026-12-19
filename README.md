@@ -30,29 +30,39 @@ Contains public sector information licensed under the Open Government Licence v2
 Este proyecto es independiente y no tiene relación oficial con LFB.
 
 ## 4. Estructura del repositorio
-```text
 .
 ├── data/
-│   ├── raw/          # archivos originales descargados (no se suben a GitHub)
-│   └── processed/    # datos ya limpios y convertidos (no se suben a GitHub)
-├── notebooks/        # análisis, numerados por orden de ejecución
-├── src/              # código reutilizable
+│   ├── raw/            # archivos originales descargados (no se suben a GitHub)
+│   └── processed/      # copias Parquet de los originales y datos limpios (no se suben a GitHub)
+├── notebooks/          # análisis, numerados por orden de ejecución
+├── src/
+│   └── lfb/            # paquete del proyecto: funciones reutilizables
 ├── reports/
-│   └── figures/      # gráficos finales
-├── tests/            # comprobaciones automáticas
-├── .gitignore        # qué archivos ignora Git
-└── README.md
-```
-## 5. Cómo reproducirlo
-[Se completa al tener el flujo: entorno, descarga de datos, orden de ejecución.]
+│   └── figures/        # gráficos finales
+├── tests/              # comprobaciones automáticas
+├── .gitignore          # qué archivos ignora Git
+├── pyproject.toml      # define el paquete lfb para instalarlo con pip
+├── README.md
+└── requirements.txt    # versiones fijas de las librerías
+
+## 5. Cómo reproducirlo (borrador)
+1. Clonar el repositorio y entrar en la carpeta.
+2. Crear y activar el entorno virtual (Python 3.10):
+   `python3 -m venv .venv` y `source .venv/bin/activate`
+3. Instalar las dependencias: `pip install -r requirements.txt`
+4. Instalar el paquete del proyecto en modo editable: `pip install -e .`
+5. Descargar del London Datastore los 6 archivos originales (3 de incidentes y 3 de movilizaciones) y guardarlos sin cambiar el nombre en `data/raw/`.
+6. Ejecutar los notebooks en orden: `lfb_01_data_audit`, `lfb_02_cleaning`…
+   La primera ejecución de `lfb_01` convierte los archivos originales a Parquet en `data/processed/` (entre 30 y 60 minutos; los Excel son lentos de leer). Las siguientes ejecuciones tardan pocos minutos.
+7. Memoria: el proyecto se ha probado con 3,7 GB de RAM; los datos se leen por columnas o por bloques para no superar ese límite.
 
 ## 6. Decisiones de método
 - Los incidentes sin tiempo de llegada se excluyen del modelo, sin rellenarlos, y se informa cuántos son.
-- Las coordenadas no se rellenan: se usan las redondeadas a 50 m, que siempre están presentes. Las exactas están ocultas en viviendas por privacidad.
+- Las coordenadas no se rellenan: se usan las redondeadas a 50 m, que siempre están presentes. Según la metadata del LFB, las exactas están ocultas en viviendas por privacidad
 - El texto "NULL" de los archivos se convierte en valor vacío.
 - Solo se usan variables conocidas en el momento del aviso.
 - Las columnas con muchos vacíos se evalúan una a una antes de descartarlas.
-- Incidentes y movilizaciones se unen por número de incidente y año.
+- Incidentes y movilizaciones se unen por número de incidente (sin el sufijo ".00" de los archivos antiguos) y año.
 
 ## 7. Diario de avance
 - [x] 2026-12-10: repositorio y estructura de carpetas creados
@@ -61,9 +71,12 @@ Este proyecto es independiente y no tiene relación oficial con LFB.
 - [x] 2026-12-11: README base creado
 - [x] 2026-12-11: preguntas y periodo (2015–2025) definidos
 - [x] 2026-12-11: primer commit y requirements.txt
+- [x] 2026-12-19: auditoría de datos (notebook `lfb_01`) y conversión de los originales a Parquet
+- [x] 2026-12-19: paquete `lfb` con funciones compartidas
 - [ ] Limpieza de datos
 - [ ] Análisis exploratorio
 - [ ] Modelo base
+- [ ] Tests y CI
 - [ ] Conclusiones
 
 ## 8. Trabajo futuro
