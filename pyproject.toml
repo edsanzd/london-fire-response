@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfb"
+version = "0.1.0"
+description = "Helpers for the London Fire Brigade response time project"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
