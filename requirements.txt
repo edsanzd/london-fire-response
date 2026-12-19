@@ -3,3 +3,4 @@ pyarrow==25.0.1
 python-calamine==0.8.3
 openpyxl==3.1.5
 jupyterlab==4.6.7
+matplotlib==3.10.9

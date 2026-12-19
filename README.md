@@ -73,7 +73,8 @@ Este proyecto es independiente y no tiene relación oficial con LFB.
 - [x] 2026-12-11: primer commit y requirements.txt
 - [x] 2026-12-19: auditoría de datos (notebook `lfb_01`) y conversión de los originales a Parquet
 - [x] 2026-12-19: paquete `lfb` con funciones compartidas
-- [ ] Limpieza de datos
+- [x] 2026-12-19: limpieza de datos (notebook `lfb_02`), tablas limpias de incidentes y movilizaciones
+- [X] Limpieza de datos
 - [ ] Análisis exploratorio
 - [ ] Modelo base
 - [ ] Tests y CI
