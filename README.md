@@ -1,92 +1,129 @@
-# Tiempos de respuesta del London Fire Brigade: análisis y predicción de la llegada del primer camión
+# London Fire Brigade response times: analysis and prediction of first-pump arrival
 
-*Del aviso a la llegada: salida de la estación, trayecto y retrasos (datos abiertos del LFB)*
+![Tests](https://github.com/edsanzd/london-fire-response/actions/workflows/tests.yml/badge.svg)
 
-> Estado: en construcción. Este README se actualiza en cada paso del proyecto.
+Analysis of 1.18 million London Fire Brigade incidents from 2015 to 2025: what drives the time the first fire engine takes to arrive, and how well it can be predicted once that engine is mobilised. Built on open data from the London Datastore.
 
-## 1. Problema
-Cada segundo cuenta en una emergencia, y un solo segundo puede marcar la diferencia a la hora de salvar una vida.
+## Key results
+- The median first-pump attendance time is **4.98 minutes**; 90% of incidents are reached within **7.97 minutes**.
+- **Location matters most.** The median ranges from 4.22 minutes in Kensington and Chelsea to 5.98 in Hillingdon, with inner boroughs faster than outer ones.
+- **Travel makes up 77% of the attendance time**, turnout (leaving the station) 23%. Night calls are slower because of turnout; midday calls because of travel.
+- A **gradient boosting model** predicts the attendance time with a mean absolute error of **1.17 minutes** on unseen years (2024–2025), against 1.61 minutes for the median of each first-pump station.
 
-Este proyecto analiza qué factores influyen en el tiempo que tarda el primer camión del London Fire Brigade en llegar a un incidente, y mide si ese tiempo se puede predecir con la información disponible en el momento del aviso. Separar la demora entre la salida de la estación y el trayecto por la calle permite ver dónde hay margen de mejora logística.
+## Questions
+1. **Trend:** how did the first-pump attendance time change between 2015 and 2025, including the COVID period?
+2. **Where and when:** in which boroughs, hours and weekdays is it longer?
+3. **Turnout vs travel:** how much of the total time is spent leaving the station, and how much travelling?
+4. **Prediction:** can the attendance time be predicted once the first pump is mobilised, and does a model beat a simple baseline?
 
-## 2. Preguntas del proyecto
-1. **Evolución:** ¿cómo ha cambiado el tiempo de llegada del primer camión entre 2015 y 2025, y qué efecto tuvo el periodo del COVID?
-2. **Dónde y cuándo:** ¿en qué distritos, días y horas se tarda más en llegar?
-3. **Salida frente a trayecto:** del tiempo total, ¿qué parte corresponde a la salida de la estación y qué parte al trayecto por la calle?
-4. **Predicción:** ¿se puede predecir el tiempo de llegada con la información disponible en el momento del aviso, y mejora el resultado a una línea base simple?
+## Results
 
-## 3. Datos y licencia
-**Fuente:** London Datastore, London Fire Brigade.
+### 1. Trend
+The yearly median fell from 5.15 minutes in 2015 to 4.75 in 2020 and rose again to 5.15 in 2025. The 90th percentile follows the same shape (8.40, 7.40, 8.25 minutes).
+
+![Monthly attendance time](reports/figures/attendance_evolution.png)
+
+### 2. Where and when
+Outer boroughs (Hillingdon, Bromley, Enfield, Havering) are the slowest. By hour, the median is around 5.2 minutes at night (2:00–6:00) and in the middle of the day (11:00–17:00), and around 4.7 minutes around 9:00 and 20:00–23:00. The weekday changes it by about 11 seconds.
+
+![Attendance time by borough](reports/figures/attendance_by_borough.png)
+
+### 3. Turnout vs travel
+Differences between boroughs and years come mainly from travel. At night, turnout rises to about 1.7 minutes, against about 1.05 during the day; in the middle of the day, travel rises to about 4.1 minutes.
+
+![Turnout and travel time](reports/figures/turnout_travel.png)
+
+A delay reason is recorded only for arrivals of 6 minutes or more (29.5% of incidents). It is recorded after arrival, so it is not used to predict.
+
+### 4. Prediction
+Models are trained on 2015–2022, compared on 2023 and evaluated once on 2024–2025. The error is the mean absolute error (MAE) in minutes.
+
+| Model | Validation MAE (2023) | Test MAE (2024–2025) |
+|---|---|---|
+| Global median | 1.614 | |
+| Median by first-pump station | 1.571 | 1.613 |
+| Ridge regression | 1.537 | |
+| Random Forest | 1.148 | |
+| **Gradient boosting** | **1.132** | **1.174** |
+
+Tree models clearly beat the linear one, which suggests that the combination of station and incident location matters more than either alone. According to SHAP, location features move the prediction most, followed by the hour of the call.
+
+![Feature importance](reports/figures/feature_importance.png)
+
+## Data
+**Source:** London Datastore, London Fire Brigade.
 - [Incident records](https://data.london.gov.uk/dataset/london-fire-brigade-incident-records)
 - [Mobilisation records](https://data.london.gov.uk/dataset/london-fire-brigade-mobilisation-records)
 
-**Periodo:** del 1 de enero de 2015 al 31 de diciembre de 2025. Los archivos descargados incluyen datos hasta octubre de 2026, pero se descartan al procesarlos para trabajar solo con años completos.
+**Period:** 1 January 2015 to 31 December 2025. The downloaded files include data up to October 2026, which is dropped to work with complete years only.
 
-**Datos originales:** no se incluyen en este repositorio. Se descargan desde la fuente oficial.
+**Raw data** is not included in this repository; it is downloaded from the official source.
 
-**Licencia de los datos:** [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/).
-Contains public sector information licensed under the Open Government Licence v2.0.
+**Licence:** [Open Government Licence v2.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/). Contains public sector information licensed under the Open Government Licence v2.0.
 
-Este proyecto es independiente y no tiene relación oficial con LFB.
+This is an independent project with no official link to the London Fire Brigade.
 
-## 4. Estructura del repositorio
+## Approach
+| Notebook | What it does |
+|---|---|
+| `lfb_01_data_audit` | Checks columns, rows, missing values, date formats and join keys of the six raw files, and converts them to Parquet. |
+| `lfb_02_cleaning` | Keeps 2015–2025, parses dates, converts mobilisation times from GMT to London time, joins each incident with its first pump and saves clean tables. |
+| `lfb_03_eda` | Answers questions 1–3. |
+| `lfb_04_modelling` | Answers question 4: baselines, Ridge, Random Forest and gradient boosting with a temporal split, and SHAP interpretation. |
+
+**Method decisions**
+- Incidents without a first-pump attendance time (73,832) are excluded, not imputed.
+- Coordinates are not imputed: the rounded ones are always present. According to the LFB metadata, exact coordinates are hidden for dwellings for privacy.
+- The text "NULL" in the raw files is treated as a missing value.
+- The model uses only information known when the first pump is mobilised; the incident's final classification, turnout, travel and delay reason are excluded.
+- Incidents and mobilisations are joined by incident number (without the ".00" suffix of the older files) and year.
+
+## Limitations
+- The prediction is made once the first pump is mobilised, so it cannot be used to choose which station to send.
+- The property category is assumed to be known at mobilisation; this has not been verified.
+- Attendance times are observed only up to 20 minutes.
+- Model parameters were not tuned. The Random Forest was trained on a sample of 200,000 incidents, and SHAP was computed on 500 validation incidents.
+
+## Project structure
+```
 .
+├── .github/workflows/  # CI: runs the tests on every push
 ├── data/
-│   ├── raw/            # archivos originales descargados (no se suben a GitHub)
-│   └── processed/      # copias Parquet de los originales y datos limpios (no se suben a GitHub)
-├── notebooks/          # análisis, numerados por orden de ejecución
-├── src/
-│   └── lfb/            # paquete del proyecto: funciones reutilizables
-├── reports/
-│   └── figures/        # gráficos finales
-├── tests/              # comprobaciones automáticas
-├── .gitignore          # qué archivos ignora Git
-├── pyproject.toml      # define el paquete lfb para instalarlo con pip
+│   ├── raw/            # original files (not in the repository)
+│   └── processed/      # Parquet copies and clean tables (not in the repository)
+├── notebooks/          # analysis, numbered in run order
+├── reports/figures/    # figures used in this README
+├── src/lfb/            # project package: shared helpers
+├── tests/              # automated tests
+├── LICENSE             # MIT licence for the code
+├── pyproject.toml      # makes lfb installable with pip
 ├── README.md
-└── requirements.txt    # versiones fijas de las librerías
+└── requirements.txt    # pinned library versions
+```
 
-## 5. Cómo reproducirlo (borrador)
-1. Clonar el repositorio y entrar en la carpeta.
-2. Crear y activar el entorno virtual (Python 3.10):
-   `python3 -m venv .venv` y `source .venv/bin/activate`
-3. Instalar las dependencias: `pip install -r requirements.txt`
-4. Instalar el paquete del proyecto en modo editable: `pip install -e .`
-5. Descargar del London Datastore los 6 archivos originales (3 de incidentes y 3 de movilizaciones) y guardarlos sin cambiar el nombre en `data/raw/`.
-6. Ejecutar los notebooks en orden: `lfb_01_data_audit`, `lfb_02_cleaning`…
-   La primera ejecución de `lfb_01` convierte los archivos originales a Parquet en `data/processed/` (entre 30 y 60 minutos; los Excel son lentos de leer). Las siguientes ejecuciones tardan pocos minutos.
-7. Memoria: el proyecto se ha probado con 3,7 GB de RAM; los datos se leen por columnas o por bloques para no superar ese límite.
+## How to reproduce
+1. Clone the repository and enter the folder.
+2. Create and activate a virtual environment with Python 3.10:
+   `python3 -m venv .venv` and `source .venv/bin/activate`
+3. Install the dependencies and the project package:
+   `pip install -r requirements.txt` and `pip install -e .`
+4. Download the six raw files (three of incidents, three of mobilisations) from the London Datastore and save them, without renaming, in `data/raw/`.
+5. Run the notebooks in order, from `lfb_01` to `lfb_04`. The first run of `lfb_01` converts the raw files to Parquet, which takes 30–60 minutes because the Excel files are slow to read. The SHAP step in `lfb_04` takes about 7 minutes.
 
-## 6. Decisiones de método
-- Los incidentes sin tiempo de llegada se excluyen del modelo, sin rellenarlos, y se informa cuántos son.
-- Las coordenadas no se rellenan: se usan las redondeadas a 50 m, que siempre están presentes. Según la metadata del LFB, las exactas están ocultas en viviendas por privacidad
-- El texto "NULL" de los archivos se convierte en valor vacío.
-- Solo se usan variables conocidas en el momento del aviso.
-- Las columnas con muchos vacíos se evalúan una a una antes de descartarlas.
-- Incidentes y movilizaciones se unen por número de incidente (sin el sufijo ".00" de los archivos antiguos) y año.
+The project was run with 3.7 GB of RAM; data is read by columns or in batches to stay within that limit.
 
-## 7. Diario de avance
-- [x] 2026-12-10: repositorio y estructura de carpetas creados
-- [x] 2026-12-10: seis archivos oficiales descargados y revisados (columnas y metadata)
-- [x] 2026-12-11: entorno de Python y VS Code conectados a Ubuntu
-- [x] 2026-12-11: README base creado
-- [x] 2026-12-11: preguntas y periodo (2015–2025) definidos
-- [x] 2026-12-11: primer commit y requirements.txt
-- [x] 2026-12-19: auditoría de datos (notebook `lfb_01`) y conversión de los originales a Parquet
-- [x] 2026-12-19: paquete `lfb` con funciones compartidas
-- [x] 2026-12-19: limpieza de datos (notebook `lfb_02`), tablas limpias de incidentes y movilizaciones
-- [x] 2026-12-19: análisis exploratorio (notebook `lfb_03`) y 4 figuras en `reports/figures/`
-- [x] 2026-12-20: modelado (notebook `lfb_04`): referencias, Ridge, Random Forest y gradient boosting con   validación temporal, e interpretación con SHAP
-- [x] 2026-12-20: tests con `pytest`, CI con GitHub Actions y repositorio privado en GitHub
-- [x] Limpieza de datos
-- [x] Análisis exploratorio
-- [x] Modelo base
-- [x] Tests y CI
-- [ ] Conclusiones
+## Tests
+```
+pytest
+```
+The tests also run on GitHub Actions on every push to `main`.
 
-## 8. Trabajo futuro
-Ideas fuera del alcance de esta versión, que podrían añadirse más adelante:
-- Actualización anual: incorporar cada año nuevo cerrado (2026 en adelante) con un proceso automatizado, y comparar los resultados entre años.
-- Variables de contexto: clima, tráfico y distancia por calles, cada una con la licencia de su fuente.
+## Future work
+- Add each new complete year automatically and compare results across years.
+- Add context features such as weather, traffic and road distance, each under its source's licence.
 
-## 9. Autor
+## Licence
+The code is released under the [MIT Licence](LICENSE). The data is licensed separately under the Open Government Licence v2.0 (see [Data](#data)).
+
+## Author
 Eduardo Sánchez-Durán
