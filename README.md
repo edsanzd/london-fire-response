@@ -119,8 +119,10 @@ pytest
 The tests also run on GitHub Actions on every push to `main`.
 
 ## Future work
-- Add each new complete year automatically and compare results across years.
-- Add context features such as weather, traffic and road distance, each under its source's licence.
+- **Road distance:** add the road distance or driving time from the first pump's station to the incident. Location is the strongest factor, and the model now learns it only indirectly from station and coordinates.
+- **Tuning:** tune the model parameters with a rolling yearly validation instead of a single validation year.
+- **High percentiles:** predict a high percentile of the attendance time (for example the 90th), which is more useful for planning than a typical value.
+- **Yearly update:** turn the notebooks into a pipeline that adds each new complete year, retrains the model and reports whether its error changes.
 
 ## Licence
 The code is released under the [MIT Licence](LICENSE). The data is licensed separately under the Open Government Licence v2.0 (see [Data](#data)).
