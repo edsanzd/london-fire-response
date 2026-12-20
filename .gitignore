@@ -1,4 +1,3 @@
-
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
@@ -10,5 +9,4 @@ env/
 __pycache__/
 .ipynb_checkpoints/
 .env
-__pycache__/
 *.egg-info/
