@@ -75,11 +75,12 @@ Este proyecto es independiente y no tiene relación oficial con LFB.
 - [x] 2026-12-19: paquete `lfb` con funciones compartidas
 - [x] 2026-12-19: limpieza de datos (notebook `lfb_02`), tablas limpias de incidentes y movilizaciones
 - [x] 2026-12-19: análisis exploratorio (notebook `lfb_03`) y 4 figuras en `reports/figures/`
-- [x] 2026-12-20: modelado (notebook `lfb_04`): referencias, Ridge, Random Forest y gradient boosting con validación temporal, e interpretación con SHAP
+- [x] 2026-12-20: modelado (notebook `lfb_04`): referencias, Ridge, Random Forest y gradient boosting con   validación temporal, e interpretación con SHAP
+- [x] 2026-12-20: tests con `pytest`, CI con GitHub Actions y repositorio privado en GitHub
 - [x] Limpieza de datos
 - [x] Análisis exploratorio
 - [x] Modelo base
-- [ ] Tests y CI
+- [x] Tests y CI
 - [ ] Conclusiones
 
 ## 8. Trabajo futuro
